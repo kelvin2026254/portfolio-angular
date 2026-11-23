@@ -1,5 +1,26 @@
 # portfolio-angular
 
+### Aula 28: Rotas, login e cadastro de projetos
+
+O front-end possui duas rotas: `/`, que exibe o portfólio, e `/gestao`, que apresenta a área de gerenciamento. A navegação entre essas páginas é realizada pelo **React Router**.
+
+Na área de gestão, o usuário realiza o login informando e-mail e senha. O front-end envia esses dados para a API por meio de `POST /api/login`. Quando as credenciais são válidas, a API retorna um token JWT, que é armazenado no navegador.
+
+Esse token é enviado no cabeçalho `Authorization`, no formato `Bearer`, nas requisições protegidas da API. Assim, o usuário autenticado pode cadastrar projetos por meio de `POST /api/projetos`.
+
+Para acessar a área de gestão, é necessário que o usuário esteja cadastrado no banco de dados, conforme explicado na Aula 24.
+
+**Para criar um usuário, execute no terminal:**
+
+```bash
+cd api-node
+node criar-usuario.js email senha
+```
+
+Substitua `email` e `senha` pelos dados desejados para o novo usuário.
+
+Após o cadastro, utilize essas credenciais na tela de login da rota `/gestao`.
+
 ### Aula 27: Os projetos vêm da API
 
 O front-end busca os projetos e o catálogo de tecnologias diretamente na API em Node.js, utilizando `fetch` dentro de `useEffect`.
@@ -15,7 +36,7 @@ Para visualizar os dados, é necessário iniciar o MariaDB e o servidor Node.js.
 ```bash
 sudo service mariadb start
 cd api-node
-export JWT_SECRET="teste"
+export JWT_SECRET="13568013"
 node server.js
 ```
 
@@ -49,13 +70,13 @@ Quem escreve precisa de um token. Antes do primeiro uso, crie a tabela de usuár
 sudo mariadb dwii_db < sql/usuarios.sql
 cd api-node
 npm install
-node criar-usuario.js dono@portfolio.dev portfolio2026
+node criar-usuario.js lottikelvin@gmail.com kelvin1234
 ```
 
 A API utiliza a variável de ambiente `JWT_SECRET`. Configure-a antes de iniciar o servidor:
 
 ```bash
-export JWT_SECRET="sua-chave-secreta"
+export JWT_SECRET="13568013"
 node server.js
 ```
 
@@ -74,7 +95,7 @@ Comando:
 ```bash
 curl -i -X POST http://localhost:3000/api/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"dono@portfolio.dev","senha":"portfolio2026"}'
+  -d '{"email":"lottikelvin@gmail.com","senha":"kelvin1234"}'
 ```
 
 Resposta:
@@ -88,7 +109,7 @@ HTTP/1.1 200 OK
   "token": "[TOKEN GERADO PELA API]",
   "usuario": {
     "id": 1,
-    "email": "dono@portfolio.dev"
+    "email": "lottikelvin@gmail.com"
   }
 }
 ```
