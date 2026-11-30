@@ -1,5 +1,44 @@
 # portfolio-angular
 
+# portfolio-angular
+
+### Aula 29: O portfólio publicado
+
+**Site:** https://kelvin2026254/portfolio-angular/
+
+O front-end do portfólio é publicado no **GitHub Pages**, que utiliza os arquivos gerados na pasta `docs/` deste repositório.
+
+A API em Node.js e o banco de dados MariaDB continuam funcionando no Codespace. Por isso, mesmo que o site publicado continue abrindo, os projetos não poderão ser carregados enquanto o Codespace estiver desligado. Nesse caso, o site exibirá uma mensagem informando que não foi possível carregar os projetos.
+
+**Para publicar novamente depois de modificar o front-end, execute os comandos:**
+
+```bash
+cd portfolio-react
+npm run publicar
+cd ..
+git add docs portfolio-react
+git commit -m "Publica o Portfolio"
+git push
+```
+
+O comando `npm run publicar` gera os arquivos de produção do React na pasta `docs/` e cria uma cópia do `index.html` com o nome `404.html`, ajudando o GitHub Pages a lidar com as rotas do React Router.
+
+**Antes de apresentar o site para outras pessoas:**
+
+1. Abra o Codespace.
+2. Inicie o MariaDB:
+   ```bash
+   sudo service mariadb start
+   ```
+3. Inicie a API:
+   ```bash
+   cd api-node
+   node server.js
+   ```
+4. Na aba **PORTS** do Codespace, configure a porta `3000` como **Public**.
+
+A porta pode voltar para **Private** quando o Codespace for reiniciado. Por isso, confira essa configuração sempre que iniciar o ambiente novamente.
+
 ### Aula 28: Rotas, login e cadastro de projetos
 
 O front-end possui duas rotas: `/`, que exibe o portfólio, e `/gestao`, que apresenta a área de gerenciamento. A navegação entre essas páginas é realizada pelo **React Router**.

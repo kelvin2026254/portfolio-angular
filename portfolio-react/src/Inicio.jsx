@@ -4,6 +4,7 @@ import API from './api.js';
 import CardProjeto from './CardProjeto.jsx';
 import Catalogo from './Catalogo.jsx';
 import Contato from './Contato.jsx';
+import Sobre from './Sobre.jsx';
 
 function Inicio() {
   const [projetos, setProjetos] = useState([]);
@@ -33,6 +34,8 @@ function Inicio() {
 
   return (
     <>
+      <Sobre />
+
       <h2>Projetos</h2>
 
       {carregando && <p>Carregando projetos...</p>}
