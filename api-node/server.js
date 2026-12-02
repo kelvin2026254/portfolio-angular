@@ -1,3 +1,4 @@
+
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
@@ -6,23 +7,19 @@ const jwt = require('jsonwebtoken');
 
 const app = express();
 const PORTA = 3000;
-const SEGREDO = process.env.JWT_SECRET;
-
-if (!SEGREDO) {
-    throw new Error('Configure a variável de ambiente JWT_SECRET.');
-}
+const SEGREDO = '13568013';
 
 app.use(cors());
 app.use(express.json());
 
 function autenticar(req, res, next) {
-    const cabecalho = req.headers.authorization ?? '';
-    const partes = cabecalho.split(' ');
-    const token = partes[0] === 'Bearer' ? partes[1] : null;
+    const cabecalho = req.headers.authorization;
 
-    if (!token) {
+    if (!cabecalho) {
         return res.status(401).json({ erro: 'Token ausente' });
     }
+
+    const token = cabecalho.split(' ')[1];
 
     try {
         req.usuario = jwt.verify(token, SEGREDO);
@@ -34,32 +31,31 @@ function autenticar(req, res, next) {
     }
 }
 
-app.get('/', (req, res) => {
-    res.send('API do Portfolio em Node: no ar');
-});
-
+// LISTAR PROJETOS
 app.get('/api/projetos', async (req, res) => {
     try {
-        const sql = `
+        const [projetos] = await pool.query(`
             SELECT id, nome, descricao, tecnologias, link_github, ano
             FROM projetos
-        `;
-        const [projetos] = await pool.query(sql);
+            ORDER BY id DESC
+        `);
+
         res.json(projetos);
     } catch (erro) {
-        console.error('Erro ao listar projetos:', erro);
+        console.error(erro);
         res.status(500).json({ erro: 'Falha ao listar projetos.' });
     }
 });
 
+// BUSCAR PROJETO POR ID
 app.get('/api/projetos/:id', async (req, res) => {
     try {
-        const sql = `
-            SELECT id, nome, descricao, tecnologias, link_github, ano
-            FROM projetos
-            WHERE id = ?
-        `;
-        const [projetos] = await pool.execute(sql, [req.params.id]);
+        const [projetos] = await pool.query(
+            `SELECT id, nome, descricao, tecnologias, link_github, ano
+             FROM projetos
+             WHERE id = ?`,
+            [req.params.id]
+        );
 
         if (projetos.length === 0) {
             return res.status(404).json({ erro: 'Projeto não encontrado.' });
@@ -67,81 +63,70 @@ app.get('/api/projetos/:id', async (req, res) => {
 
         res.json(projetos[0]);
     } catch (erro) {
-        console.error('Erro ao buscar projeto:', erro);
+        console.error(erro);
         res.status(500).json({ erro: 'Falha ao buscar projeto.' });
     }
 });
 
+// CADASTRAR PROJETO
 app.post('/api/projetos', autenticar, async (req, res) => {
     try {
-        const dados = req.body;
+        const { nome, descricao, tecnologias, link_github, ano } = req.body;
 
-        if (!dados || typeof dados.nome !== 'string' || !dados.nome.trim()) {
+        if (!nome || !descricao) {
             return res.status(400).json({
-                erro: 'Informe pelo menos o nome do projeto.'
+                erro: 'Informe o nome e a descrição do projeto.'
             });
         }
 
-        const sql = `
-            INSERT INTO projetos
-            (nome, descricao, tecnologias, link_github, ano)
-            VALUES (?, ?, ?, ?, ?)
-        `;
-
-        const [resultado] = await pool.execute(sql, [
-            dados.nome.trim(),
-            dados.descricao ?? '',
-            dados.tecnologias ?? '',
-            dados.link_github ?? '',
-            dados.ano ?? new Date().getFullYear()
-        ]);
+        const [resultado] = await pool.query(
+            `INSERT INTO projetos
+             (nome, descricao, tecnologias, link_github, ano)
+             VALUES (?, ?, ?, ?, ?)`,
+            [nome, descricao, tecnologias, link_github, ano]
+        );
 
         res.status(201).json({ id: resultado.insertId });
     } catch (erro) {
-        console.error('Erro ao criar projeto:', erro);
+        console.error(erro);
         res.status(500).json({ erro: 'Falha ao criar projeto.' });
     }
 });
 
+// ATUALIZAR PROJETO
 app.put('/api/projetos/:id', autenticar, async (req, res) => {
     try {
-        const dados = req.body;
+        const { nome, descricao, tecnologias, link_github, ano } = req.body;
 
-        if (!dados || typeof dados.nome !== 'string' || !dados.nome.trim()) {
+        if (!nome || !descricao) {
             return res.status(400).json({
-                erro: 'Informe pelo menos o nome do projeto.'
+                erro: 'Informe o nome e a descrição do projeto.'
             });
         }
 
-        const sql = `
-            UPDATE projetos
-            SET nome = ?, descricao = ?, tecnologias = ?, link_github = ?, ano = ?
-            WHERE id = ?
-        `;
-
-        const [resultado] = await pool.execute(sql, [
-            dados.nome.trim(),
-            dados.descricao ?? '',
-            dados.tecnologias ?? '',
-            dados.link_github ?? '',
-            dados.ano ?? new Date().getFullYear(),
-            req.params.id
-        ]);
+        const [resultado] = await pool.query(
+            `UPDATE projetos
+             SET nome = ?, descricao = ?, tecnologias = ?,
+                 link_github = ?, ano = ?
+             WHERE id = ?`,
+            [nome, descricao, tecnologias, link_github, ano, req.params.id]
+        );
 
         if (resultado.affectedRows === 0) {
             return res.status(404).json({ erro: 'Projeto não encontrado.' });
         }
 
-        res.json({ mensagem: 'Projeto atualizado.' });
+        res.json({ mensagem: 'Projeto atualizado com sucesso.' });
     } catch (erro) {
-        console.error('Erro ao atualizar projeto:', erro);
+        console.error(erro);
         res.status(500).json({ erro: 'Falha ao atualizar projeto.' });
     }
 });
 
+// EXCLUIR PROJETO
 app.delete('/api/projetos/:id', autenticar, async (req, res) => {
     try {
-        const [resultado] = await pool.execute(
+        const [resultado] = await pool.query(
             'DELETE FROM projetos WHERE id = ?',
             [req.params.id]
         );
@@ -152,25 +137,28 @@ app.delete('/api/projetos/:id', autenticar, async (req, res) => {
 
         res.status(204).end();
     } catch (erro) {
-        console.error('Erro ao excluir projeto:', erro);
+        console.error(erro);
         res.status(500).json({ erro: 'Falha ao excluir projeto.' });
     }
 });
 
+// LISTAR TECNOLOGIAS
 app.get('/api/tecnologias', async (req, res) => {
     try {
-        const sql = `
+        const [tecnologias] = await pool.query(`
             SELECT id, nome, categoria, descricao, ano_criacao
             FROM tecnologias
-        `;
-        const [tecnologias] = await pool.query(sql);
+            ORDER BY id DESC
+        `);
+
         res.json(tecnologias);
     } catch (erro) {
-        console.error('Erro ao listar tecnologias:', erro);
+        console.error(erro);
         res.status(500).json({ erro: 'Falha ao listar tecnologias.' });
     }
 });
 
+// LOGIN
 app.post('/api/login', async (req, res) => {
     try {
         const dados = req.body;
@@ -178,7 +166,7 @@ app.post('/api/login', async (req, res) => {
         if (
             typeof dados?.email !== 'string' ||
             typeof dados?.senha !== 'string' ||
-            !dados.email.trim() ||
+            !dados.email ||
             !dados.senha
         ) {
             return res.status(400).json({
@@ -186,25 +174,25 @@ app.post('/api/login', async (req, res) => {
             });
         }
 
-        const [linhas] = await pool.execute(
+        const [usuarios] = await pool.query(
             'SELECT id, email, senha_hash FROM usuarios WHERE email = ?',
-            [dados.email.trim()]
+            [dados.email]
         );
 
-        const usuario = linhas[0];
-
-        if (!usuario) {
+        if (usuarios.length === 0) {
             return res.status(401).json({
                 erro: 'Email ou senha inválidos.'
             });
         }
 
-        const confere = await bcrypt.compare(
+        const usuario = usuarios[0];
+
+        const senhaCorreta = await bcrypt.compare(
             dados.senha,
             usuario.senha_hash
         );
 
-        if (!confere) {
+        if (!senhaCorreta) {
             return res.status(401).json({
                 erro: 'Email ou senha inválidos.'
             });
@@ -213,10 +201,11 @@ app.post('/api/login', async (req, res) => {
         const token = jwt.sign(
             { id: usuario.id, email: usuario.email },
             SEGREDO,
-            { expiresIn: '2h' }
+            { expiresIn: '1d' }
         );
 
         res.json({
+            mensagem: 'Login realizado com sucesso.',
             token,
             usuario: {
                 id: usuario.id,
@@ -224,11 +213,11 @@ app.post('/api/login', async (req, res) => {
             }
         });
     } catch (erro) {
-        console.error('Erro no login:', erro);
+        console.error(erro);
         res.status(500).json({ erro: 'Falha ao realizar login.' });
     }
 });
 
 app.listen(PORTA, '0.0.0.0', () => {
-    console.log(`API no ar na porta ${PORTA}`);
+    console.log(`Servidor rodando na porta ${PORTA}`);
 });
