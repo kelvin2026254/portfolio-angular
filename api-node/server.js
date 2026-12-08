@@ -7,7 +7,11 @@ const jwt = require('jsonwebtoken');
 
 const app = express();
 const PORTA = 3000;
-const SEGREDO = '13568013';
+const SEGREDO = process.env.JWT_SECRET;
+
+if (!SEGREDO) {
+    throw new Error('A variável JWT_SECRET não foi configurada.');
+}
 
 app.use(cors());
 app.use(express.json());

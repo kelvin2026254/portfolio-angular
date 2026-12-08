@@ -1,10 +1,8 @@
 # portfolio-angular
 
-# portfolio-angular
-
 ### Aula 29: O portfólio publicado
 
-**Site:** https://kelvin2026254/portfolio-angular/
+**Site:** https://kelvin2026254.github.io/portfolio-angular/
 
 O front-end do portfólio é publicado no **GitHub Pages**, que utiliza os arquivos gerados na pasta `docs/` deste repositório.
 
@@ -53,10 +51,10 @@ Para acessar a área de gestão, é necessário que o usuário esteja cadastrado
 
 ```bash
 cd api-node
-node criar-usuario.js email senha
+node criar-usuario.js usuario@exemplo.com SENHA_DE_EXEMPLO
 ```
 
-Substitua `email` e `senha` pelos dados desejados para o novo usuário.
+Substitua o e-mail e a senha de exemplo pelos dados desejados para o novo usuário.
 
 Após o cadastro, utilize essas credenciais na tela de login da rota `/gestao`.
 
@@ -75,11 +73,13 @@ Para visualizar os dados, é necessário iniciar o MariaDB e o servidor Node.js.
 ```bash
 sudo service mariadb start
 cd api-node
-export JWT_SECRET="13568013"
+export JWT_SECRET="SEU_SEGREDO_DE_EXEMPLO"
 node server.js
 ```
 
 Com a API em execução, o front-end React consegue buscar e exibir os projetos e as tecnologias.
+
+O valor apresentado para `JWT_SECRET` é apenas ilustrativo. No ambiente real, utilize um segredo novo, privado e armazenado com segurança.
 
 ### Aula 26: estado, lista e formulário
 
@@ -109,13 +109,13 @@ Quem escreve precisa de um token. Antes do primeiro uso, crie a tabela de usuár
 sudo mariadb dwii_db < sql/usuarios.sql
 cd api-node
 npm install
-node criar-usuario.js lottikelvin@gmail.com kelvin1234
+node criar-usuario.js usuario@exemplo.com SENHA_DE_EXEMPLO
 ```
 
 A API utiliza a variável de ambiente `JWT_SECRET`. Configure-a antes de iniciar o servidor:
 
 ```bash
-export JWT_SECRET="13568013"
+export JWT_SECRET="SEU_SEGREDO_DE_EXEMPLO"
 node server.js
 ```
 
@@ -134,7 +134,7 @@ Comando:
 ```bash
 curl -i -X POST http://localhost:3000/api/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"lottikelvin@gmail.com","senha":"kelvin1234"}'
+  -d '{"email":"usuario@exemplo.com","senha":"SENHA_DE_EXEMPLO"}'
 ```
 
 Resposta:
@@ -148,7 +148,7 @@ HTTP/1.1 200 OK
   "token": "[TOKEN GERADO PELA API]",
   "usuario": {
     "id": 1,
-    "email": "lottikelvin@gmail.com"
+    "email": "usuario@exemplo.com"
   }
 }
 ```
@@ -341,7 +341,7 @@ Antes de subir a API, o MariaDB precisa estar ligado:
 ```bash
 sudo service mariadb start
 cd api-node
-export JWT_SECRET="sua-chave-secreta"
+export JWT_SECRET="SEU_SEGREDO_DE_EXEMPLO"
 node server.js
 ```
 
